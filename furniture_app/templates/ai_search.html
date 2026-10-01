@@ -1,0 +1,67 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="text-center mb-4">
+        AI Furniture Image Search
+    </h2>
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          class="text-center mb-5">
+        {% csrf_token %}
+
+        <input type="file"
+               name="image"
+               accept="image/jpeg,image/png,image/webp"
+               required
+               class="form-control mb-3">
+
+        <button type="submit" class="btn btn-primary">
+            Search Similar Furniture
+        </button>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if results %}
+        <h4 class="mb-3">Similar Furniture</h4>
+
+        <div class="row">
+            {% for result in results %}
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        {% if result.item.image %}
+                            <img src="{{ result.item.image.url }}"
+                                 class="card-img-top"
+                                 style="height:220px;object-fit:cover;"
+                                 alt="{{ result.item }}">
+                        {% endif %}
+
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                {% if result.kind == "rental" %}
+                                    {{ result.item.name }}
+                                {% else %}
+                                    {{ result.item.product_name }}
+                                {% endif %}
+                            </h5>
+
+                            <p class="mb-1">
+                                Price: ₹{{ result.item.price }}
+                            </p>
+                            <p class="text-success">
+                                Similarity: {{ result.score }}%
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% elif request.method == "POST" and not error %}
+        <p>No matching furniture found.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,211 @@
+
+{% extends "user/user_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.ai-navbar-search {
+    display: flex;
+    align-items: center;
+    max-width: 450px;
+    width: 100%;
+    height: 45px;
+    margin: 20px auto 30px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.ai-search-placeholder {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 15px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #555;
+}
+
+.ai-camera-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 50px;
+    color: #a96e37;
+    cursor: pointer;
+}
+
+.ai-camera-btn:hover {
+    background: #f5eee8;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    margin-bottom: 25px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    transition: box-shadow .3s;
+}
+
+.product-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,.1);
+}
+
+.product-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.product-info {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.product-title {
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+</style>
+
+<div class="container py-4">
+
+    <h1 class="text-center mb-3">Available Products</h1>
+
+    <!-- AI Image Search -->
+    <form method="POST"
+          action=""
+          enctype="multipart/form-data"
+          class="ai-navbar-search">
+
+        {% csrf_token %}
+
+        <input type="text"
+               class="ai-search-placeholder"
+               placeholder="Search furniture by image"
+               readonly>
+
+        <input type="file"
+               name="image"
+               id="sellerFurnitureImage"
+               accept="image/jpeg,image/png,image/webp"
+               hidden
+               required
+               onchange="if(this.files.length) this.form.submit();">
+
+        <label for="sellerFurnitureImage"
+               class="ai-camera-btn"
+               title="Search by image"
+               aria-label="Search furniture by image">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="23" height="23"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/>
+                <circle cx="12" cy="14" r="3"/>
+            </svg>
+        </label>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if searched %}
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>Similar Seller Products</h3>
+            <a href="{% url 'furniture' %}"
+               class="btn btn-outline-secondary">
+                Show All Products
+            </a>
+        </div>
+
+        {% if results %}
+            <div class="row">
+                {% for result in results %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="product-card">
+                            {% if result.item.image %}
+                                <img src="{{ result.item.image.url }}"
+                                     alt="{{ result.item.product_name }}">
+                            {% else %}
+                                <img src="{% static 'default-image.jpg' %}"
+                                     alt="Default Image">
+                            {% endif %}
+
+                            <div class="product-info">
+                                <h2 class="product-title">
+                                    {{ result.item.product_name }}
+                                </h2>
+
+                                <p>Price: ₹{{ result.item.price }}</p>
+
+                                <p class="text-success">
+                                    Similarity: {{ result.score }}%
+                                </p>
+
+                                <a href="{% url 'product_detail' result.item.id %}"
+                                   class="btn btn-primary">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif not error %}
+            <p>No similar seller products found.</p>
+        {% endif %}
+
+    {% else %}
+
+        {% if products %}
+            <div class="row">
+                {% for product in products %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="product-card">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}"
+                                     alt="{{ product.product_name }}">
+                            {% else %}
+                                <img src="{% static 'default-image.jpg' %}"
+                                     alt="Default Image">
+                            {% endif %}
+
+                            <div class="product-info">
+                                <h2 class="product-title">
+                                    {{ product.product_name }}
+                                </h2>
+
+                                <p>Price: ₹{{ product.price }}</p>
+
+                                <a href="{% url 'product_detail' product.id %}"
+                                   class="btn btn-primary">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No products available.</p>
+        {% endif %}
+
+    {% endif %}
+</div>
+
+{% endblock %}
