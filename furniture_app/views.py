@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404, render ,redirect
+from django.urls import reverse
 from django.http import HttpResponse, JsonResponse
 from .models import * 
 from django.db.models import Q
@@ -510,55 +511,8 @@ def profile_edit(request):
     return render(request, 'user/profile_edit.html', {'user': user})
 
 
-from PIL import Image, UnidentifiedImageError
-from .ai_search import get_image_embedding, similarity
+from . import search as product_search
 
-
-
-MIN_SIMILARITY = 0.75  # 75% minimum similarity
-
-
-def perform_image_search(uploaded, queryset):
-    if not uploaded:
-        return [], "Please select a furniture image."
-
-    if uploaded.size > 5 * 1024 * 1024:
-        return [], "Image size must be 5 MB or smaller."
-
-    try:
-        image = Image.open(uploaded)
-        image.verify()
-        uploaded.seek(0)
-        image = Image.open(uploaded).convert("RGB")
-
-    except (UnidentifiedImageError, OSError):
-        return [], "Please upload a valid image."
-
-    query_embedding = get_image_embedding(image)
-    results = []
-
-    for item in queryset:
-        if not item.image_embedding:
-            continue
-
-        score = similarity(
-            query_embedding,
-            item.image_embedding
-        )
-
-        # Only include sufficiently similar products
-        if score >= MIN_SIMILARITY:
-            results.append({
-                "item": item,
-                "score": round(score * 100, 2)
-            })
-
-    results.sort(
-        key=lambda result: result["score"],
-        reverse=True
-    )
-
-    return results[:12], None
 
 # ---------- Helper ----------
 def get_logged_in_user(request):
@@ -591,49 +545,31 @@ def product_details(request, id):
 # ---------- Product Listing Views ----------
 
 def view_furniture(request):
-    products = Furniture.objects.all()
-    user = get_logged_in_user(request)
-    results = []
-    error = None
-    searched = request.method == "POST"
-
-    if searched:
-        results, error = perform_image_search(
-            request.FILES.get("image"),
-            Furniture.objects.filter(
-                image_embedding__isnull=False
-            ).exclude(image_embedding=[])
-        )
-
-    return render(request, 'user/furniture.html', {
-        'products': products,
-        'user': user,
-        'results': results,
-        'error': error,
-        'searched': searched,
-    })
-
+    ctx = product_search.search_context(
+        request, ["sale"], reverse("furniture"),
+        "Search sofas, beds, tables and more",
+    )
+    ctx["user"] = get_logged_in_user(request)
+    ctx["page_title"] = "Furniture for Sale"
+    return render(request, "user/furniture.html", ctx)
 
 
 def rental_products(request):
-    rent_products = RentalFurniture.objects.all()
-    results = []
-    error = None
-    searched = request.method == "POST"
+    ctx = product_search.search_context(
+        request, ["rent"], reverse("rental_products"),
+        "Search furniture for rent",
+    )
+    ctx["user"] = get_logged_in_user(request)
+    ctx["page_title"] = "Furniture for Rent"
+    return render(request, "user/rent_furniture.html", ctx)
 
-    if searched:
-        results, error = perform_image_search(
-            request.FILES.get("image"),
-            RentalFurniture.objects.filter(
-                image_embedding__isnull=False
-            ).exclude(image_embedding=[])
-        )
 
-    return render(request, 'user/rent_furniture.html', {
-        'rent_products': rent_products,
-        'results': results,
-        'error': error,
-        'searched': searched,
+def search_suggest(request):
+    """JSON suggestions for the search box (search-as-you-type)."""
+    scope = request.GET.get("scope", "all")
+    scopes = ["sale", "rent"] if scope not in ("sale", "rent") else [scope]
+    return JsonResponse({
+        "suggestions": product_search.suggestions(request.GET.get("q", ""), scopes)
     })
 
 # ---------- Buying / Orders ----------
@@ -1199,64 +1135,13 @@ def renter_bookings_view(request):
 
 @require_http_methods(["GET", "POST"])
 def ai_furniture_search(request):
-    results = []
-
-    if request.method == "POST":
-        uploaded = request.FILES.get("image")
-
-        if not uploaded:
-            return render(request, "ai_search.html", {
-                "error": "Please upload an image."
-            })
-
-        if uploaded.size > 5 * 1024 * 1024:
-            return render(request, "ai_search.html", {
-                "error": "Image must be 5 MB or smaller."
-            })
-
-        try:
-            image = Image.open(uploaded)
-            image.verify()
-            uploaded.seek(0)
-            image = Image.open(uploaded).convert("RGB")
-        except (UnidentifiedImageError, OSError):
-            return render(request, "ai_search.html", {
-                "error": "Please upload a valid image."
-            })
-
-        query = get_image_embedding(image)
-
-        products = [
-            ("sale_or_rent", item)
-            for item in Furniture.objects
-            .filter(image_embedding__isnull=False)
-            .exclude(image_embedding=[])
-        ]
-
-        products += [
-            ("rental", item)
-            for item in RentalFurniture.objects
-            .filter(image_embedding__isnull=False)
-            .exclude(image_embedding=[])
-        ]
-
-        for kind, item in products:
-            score = similarity(
-                query, item.image_embedding
-            )
-
-            results.append({
-                "kind": kind,
-                "item": item,
-                "score": round(score * 100, 2)
-            })
-
-        results.sort(
-            key=lambda x: x["score"],
-            reverse=True
-        )
-        results = results[:12]
-
-    return render(request, "ai_search.html", {
-        "results": results
-    })
+    """Search everything (sale + rental) by text or by photo."""
+    ctx = product_search.search_context(
+        request, ["sale", "rent"], reverse("ai_furniture_search"),
+        "Search for furniture, categories and more",
+    )
+    user = get_logged_in_user(request)
+    ctx["user"] = user
+    ctx["base_template"] = "user/user_index.html" if user else "index.html"
+    ctx["page_title"] = "Search FurniHub"
+    return render(request, "ai_search.html", ctx)

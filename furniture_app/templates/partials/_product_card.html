@@ -1,0 +1,22 @@
+<a href="{{ card.url }}" class="fh-card {% if not card.available %}is-out{% endif %}">
+    <div class="fh-card-img">
+        {% if card.image_url %}
+            <img src="{{ card.image_url }}" alt="{{ card.name }}" loading="lazy">
+        {% else %}
+            <div class="fh-card-noimg"><i class="fa fa-couch"></i></div>
+        {% endif %}
+        {% if card.badge %}<span class="fh-badge fh-badge-{{ card.kind }}">{{ card.badge }}</span>{% endif %}
+        {% if card.score is not None %}
+            <span class="fh-match {% if best %}best{% endif %}">
+                {% if best %}<i class="fa fa-star me-1"></i>Best match · {% endif %}{{ card.score }}% match
+            </span>
+        {% endif %}
+        {% if not card.available %}<span class="fh-out">Currently unavailable</span>{% endif %}
+    </div>
+    <div class="fh-card-body">
+        {% if card.category %}<small class="fh-cat">{{ card.category }}</small>{% endif %}
+        <h6 class="fh-name">{{ card.name }}</h6>
+        <div class="fh-price">₹{{ card.price }}{% if card.kind == 'rent' %}<small> / rental</small>{% endif %}</div>
+        <span class="fh-view">View details <i class="fa fa-arrow-right ms-1"></i></span>
+    </div>
+</a>

@@ -1,0 +1,41 @@
+{# Flipkart-style search bar: text + live suggestions + search-by-image panel #}
+<div class="fh-search" data-suggest-url="{% url 'search_suggest' %}?scope={{ suggest_scope }}" data-action="{{ action_url }}">
+
+    <form class="fh-search-bar" method="GET" action="{{ action_url }}" role="search" autocomplete="off">
+        <i class="fa fa-search fh-search-icon" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ q }}" class="fh-search-input"
+               placeholder="{{ placeholder }}" aria-label="Search products"
+               aria-autocomplete="list" aria-controls="fhSuggest">
+        {% if category_id %}<input type="hidden" name="category" value="{{ category_id }}">{% endif %}
+        {% if sort and sort != 'relevance' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+        <button type="button" class="fh-camera" title="Search by image" aria-label="Search by image"
+                aria-expanded="false" aria-controls="fhImagePanel">
+            <i class="fa fa-camera"></i>
+        </button>
+        <button type="submit" class="fh-search-submit">Search</button>
+    </form>
+
+    <ul class="fh-suggest" id="fhSuggest" role="listbox" hidden></ul>
+
+    <div class="fh-image-panel" id="fhImagePanel" hidden>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0">Search with an image</h6>
+            <button type="button" class="fh-panel-close" aria-label="Close">&times;</button>
+        </div>
+        <form method="POST" action="{{ action_url }}" enctype="multipart/form-data" class="fh-image-form">
+            {% csrf_token %}
+            <label class="fh-drop">
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden required>
+                <span class="fh-drop-idle">
+                    <i class="fa fa-cloud-upload-alt"></i>
+                    <strong>Drag an image here</strong>
+                    <span>or <u>upload a photo</u> · JPG, PNG, WEBP up to 5 MB</span>
+                </span>
+                <span class="fh-drop-busy" hidden>
+                    <span class="spinner-border spinner-border-sm me-2"></span>Finding similar furniture…
+                </span>
+            </label>
+        </form>
+        <p class="fh-panel-hint mb-0"><i class="fa fa-magic me-1"></i>Our AI finds products that look like your photo.</p>
+    </div>
+</div>

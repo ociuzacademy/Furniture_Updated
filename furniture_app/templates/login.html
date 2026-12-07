@@ -3,7 +3,7 @@
 
 <style>
 body {
-    background-color: #f4f6f9;
+    background-color: var(--cream);
 }
 
 .login-container {
@@ -11,8 +11,8 @@ body {
     margin: 80px auto;
     padding: 30px;
     background: #ffffff;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(43,37,32,.10); border: 1px solid var(--line);
 }
 
 .login-container h2 {
@@ -34,7 +34,7 @@ body {
     width: 100%;
     padding: 10px;
     border-radius: 5px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--line);
 }
 
 .password-wrapper {
@@ -51,22 +51,22 @@ body {
     top: 10px;
     cursor: pointer;
     font-size: 13px;
-    color: #007bff;
+    color: var(--primary);
 }
 
-button {
+.login-container button {
     width: 100%;
-    padding: 10px;
+    padding: 12px;
     border: none;
-    background-color: #007bff;
+    background-color: var(--primary);
     color: white;
     font-size: 15px;
-    border-radius: 5px;
+    border-radius: 999px;
     cursor: pointer;
 }
 
-button:hover {
-    background-color: #0056b3;
+.login-container button:hover {
+    background-color: var(--primary-dark);
 }
 
 .register-links {
@@ -78,7 +78,7 @@ button:hover {
     display: block;
     margin: 5px 0;
     text-decoration: none;
-    color: #007bff;
+    color: var(--primary);
 }
 </style>
 

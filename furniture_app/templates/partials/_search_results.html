@@ -1,0 +1,108 @@
+{# Results layout: category filters, header, sort tabs and product grid #}
+<div class="row g-4">
+
+    {% if mode != 'image' %}
+    <aside class="col-lg-3">
+        <div class="fh-filters">
+            <h6>Categories</h6>
+            <ul>
+                {% for c in category_options %}
+                    <li><a href="{{ c.url }}" class="{% if c.active %}active{% endif %}">{{ c.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+    {% endif %}
+
+    <section class="{% if mode == 'image' %}col-12{% else %}col-lg-9{% endif %}">
+
+        {% if error %}
+            <div class="alert alert-danger d-flex align-items-center"><i class="fa fa-exclamation-circle me-2"></i>{{ error }}</div>
+        {% endif %}
+
+        {% if mode == 'image' %}
+            {% if query_image %}
+            <div class="fh-query-image">
+                <img src="{{ query_image }}" alt="Your search photo">
+                <div class="flex-grow-1">
+                    <span class="eyebrow mb-1">Visual search</span>
+                    {% if cards %}
+                        <h5 class="mb-1">Visually similar products</h5>
+                        <p class="mb-0 text-muted small">{{ cards|length }} close match{{ cards|length|pluralize:"es" }}, best first</p>
+                    {% elif related_cards %}
+                        <h5 class="mb-1">No exact look-alikes found</h5>
+                        <p class="mb-0 text-muted small">Here are other pieces you may like instead.</p>
+                    {% else %}
+                        <h5 class="mb-1">No similar products found</h5>
+                        <p class="mb-0 text-muted small">Try a clearer photo of a single piece of furniture, or search by name.</p>
+                    {% endif %}
+                </div>
+                <a href="{{ clear_url }}" class="btn btn-outline-primary btn-sm"><i class="fa fa-times me-1"></i>Clear</a>
+            </div>
+            {% endif %}
+
+            {% if cards %}
+                <div class="row g-3 g-md-4">
+                    {% for card in cards %}
+                        <div class="col-6 col-md-4 col-xl-3">{% include "partials/_product_card.html" with best=forloop.first %}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if related_cards %}
+                <h5 class="fh-related-title {% if cards %}mt-5{% endif %}">You may also like</h5>
+                <div class="row g-3 g-md-4">
+                    {% for card in related_cards %}
+                        <div class="col-6 col-md-4 col-xl-3">{% include "partials/_product_card.html" with best=False %}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if query_image and not cards and not related_cards %}
+                <div class="fh-empty">
+                    <i class="fa fa-image"></i>
+                    <h5>Nothing in our catalog looks like this yet</h5>
+                    <p>Make sure the photo shows furniture, or browse everything instead.</p>
+                    <a href="{{ clear_url }}" class="btn btn-primary btn-sm mt-2">See all products</a>
+                </div>
+            {% endif %}
+
+        {% else %}
+            <div class="fh-results-head">
+                <h5 class="mb-1">
+                    {% if q %}Results for “{{ q }}”{% else %}{{ page_title|default:"All products" }}{% endif %}
+                </h5>
+                <p class="mb-0 text-muted small">
+                    Showing {{ cards|length }} product{{ cards|length|pluralize }}{% if active_category %} in <strong>{{ active_category }}</strong>{% endif %}
+                    {% if q or active_category %} · <a href="{{ clear_url }}">Clear filters</a>{% endif %}
+                </p>
+            </div>
+            <div class="fh-sort">
+                <span>Sort by</span>
+                {% for s in sort_options %}
+                    <a href="{{ s.url }}" class="{% if s.active %}active{% endif %}">{{ s.label }}</a>
+                {% endfor %}
+            </div>
+
+            {% if cards %}
+                <div class="row g-3 g-md-4">
+                    {% for card in cards %}
+                        <div class="col-6 col-md-4">{% include "partials/_product_card.html" with best=False %}</div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="fh-empty">
+                    <i class="fa fa-search"></i>
+                    {% if q %}
+                        <h5>Sorry, no results for “{{ q }}”</h5>
+                        <p>Check the spelling, try a more general word like “sofa” or “table”, or search with a photo.</p>
+                    {% else %}
+                        <h5>No products here yet</h5>
+                        <p>Check back soon — new furniture is added regularly.</p>
+                    {% endif %}
+                    <a href="{{ clear_url }}" class="btn btn-primary btn-sm mt-2">See all products</a>
+                </div>
+            {% endif %}
+        {% endif %}
+    </section>
+</div>

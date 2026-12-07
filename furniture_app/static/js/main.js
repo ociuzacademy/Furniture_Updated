@@ -18,11 +18,7 @@
 
     // Sticky Navbar
     $(window).scroll(function () {
-        if ($(this).scrollTop() > 300) {
-            $('.sticky-top').addClass('shadow-sm').css('top', '0px');
-        } else {
-            $('.sticky-top').removeClass('shadow-sm').css('top', '-100px');
-        }
+        $('.site-nav').toggleClass('shadow-sm', $(this).scrollTop() > 20);
     });
     
     
@@ -80,6 +76,9 @@
             },
             768:{
                 items:2
+            },
+            1200:{
+                items:3
             }
         }
     });

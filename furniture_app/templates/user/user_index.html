@@ -1,154 +1,106 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <meta charset="utf-8">
-    <title>FURNIHUB - User Dashboard</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="" name="keywords">
-    <meta content="" name="description">
-
-    <!-- Favicon -->
-    <link href="/static/img/favicon.ico" rel="icon">
-
-    <!-- Google Web Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500&family=Roboto:wght@500;700;900&display=swap"
-        rel="stylesheet">
-
-    <!-- Icon Font Stylesheet -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- Libraries Stylesheet -->
-    <link href="/static/lib/animate/animate.min.css" rel="stylesheet">
-    <link href="/static/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
-    <link href="/static/lib/lightbox/css/lightbox.min.css" rel="stylesheet">
-
-    <!-- Customized Bootstrap Stylesheet -->
-    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Template Stylesheet -->
-    <link href="/static/css/style.css" rel="stylesheet">
+    <title>FurniHub – My Dashboard</title>
+    {% include "partials/_head.html" %}
 </head>
 
 <body>
+    {% with page=request.resolver_match.url_name %}
     <!-- Navbar Start -->
-    <nav class="navbar navbar-expand-lg bg-white navbar-light sticky-top p-0">
-        <a href="{% url 'user_index' %}" class="navbar-brand d-flex align-items-center px-4 px-lg-5">
-            <h2 class="m-0 text-primary">FURNIHUB -User</h2>
-        </a>
-        <button type="button" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarCollapse">
-            <div class="navbar-nav ms-auto p-4 p-lg-0">
-                <a href="{% url 'user_index' %}" class="nav-item nav-link active">Home</a>
-                <a href="{% url 'my_bookings' %}" class="nav-item nav-link active">My Bookings</a>
-              
-                <a href="{% url 'user_notifications' %}" class="nav-item nav-link active">Notifications</a>
-                <a href="{% url 'profile_settings' %}" class="nav-item nav-link">
-    <img src="{% if user and user.profile_picture %}{{ user.profile_picture.url }}{% else %}/static/img/feature.jpg{% endif %}"
-         alt="Profile" class="rounded-circle" width="40" height="40">
-</a>
-
-            </div>
-            <div>
-                <a href="{% url 'index' %}" class="btn btn-primary py-4 px-lg-5 d-none d-lg-block">Logout<i
-                        class="fa fa-arrow-right ms-3"></i></a>
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top site-nav">
+        <div class="container">
+            <a href="{% url 'user_index' %}" class="navbar-brand">
+                <span class="brand-mark"><i class="fa fa-couch"></i></span>
+                <span class="brand-name">Furni<span>Hub</span></span>
+            </a>
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav mx-auto">
+                    <a href="{% url 'user_index' %}" class="nav-item nav-link {% if page == 'user_index' %}active{% endif %}">Home</a>
+                    <a href="{% url 'furniture' %}" class="nav-item nav-link {% if page == 'furniture' %}active{% endif %}">Buy</a>
+                    <a href="{% url 'rental_products' %}" class="nav-item nav-link {% if page == 'rental_products' %}active{% endif %}">Rent</a>
+                    <a href="{% url 'my_bookings' %}" class="nav-item nav-link {% if page == 'my_bookings' %}active{% endif %}">My Bookings</a>
+                    <a href="{% url 'user_notifications' %}" class="nav-item nav-link {% if page == 'user_notifications' %}active{% endif %}">Notifications</a>
+                </div>
+                <div class="nav-actions d-flex align-items-center gap-2">
+                    <a href="{% url 'profile_settings' %}" class="nav-link avatar-link" title="My profile">
+                        <img src="{% if user and user.profile_picture %}{{ user.profile_picture.url }}{% else %}/static/img/feature.jpg{% endif %}"
+                             alt="Profile" class="rounded-circle nav-avatar">
+                    </a>
+                    <a href="{% url 'index' %}" class="btn btn-outline-primary btn-sm"><i class="fa fa-sign-out-alt me-1"></i>Logout</a>
+                </div>
             </div>
         </div>
     </nav>
-    <!-- Navbarzz End -->
+    <!-- Navbar End -->
+    {% endwith %}
 
     {% block content %}
-    <!-- User Dashboard Content Start -->
-    <div class="container-fluid py-5">
-        <div class="container py-5">
-            <div class="text-center mb-5">
-                <h1 class="display-4">Welcome to FURNIHUB</h1>
-                <p>Explore furniture available for sale and rent, and manage your bookings with ease.</p>
-            </div>
+    <div class="container py-5">
+        <div class="dash-hero mb-5">
+            <span class="eyebrow">Welcome back</span>
+            <h1>Find your next favourite piece</h1>
+            <p>Explore furniture available for sale and rent, and keep track of your bookings.</p>
+        </div>
 
-            <!-- Row for Cards -->
-            <div class="row g-4">
-                <!-- Furniture for Sale -->
-                <div class="col-lg-6">
-                    <div class="card border-0 shadow-sm h-100">
-                        <img src="/media/f1.jpg" class="card-img-top" alt="Furniture for Sale" style="height: 250px; object-fit: cover;">
-
-                        <div class="card-body">
-                            <h5 class="card-title">Furniture for Sale</h5>
-                            <p class="card-text">Buy top-quality furniture items like sofas, chairs, tables and more at
-                                affordable prices.</p>
-                            <a href="{% url 'furniture' %}" class="btn btn-primary">View Sale Items</a>
-                        </div>
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="dash-card dash-media-card">
+                    <div class="overflow-hidden"><img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1000&q=80" alt="Furniture for sale"></div>
+                    <div class="body">
+                        <span class="eyebrow">Buy</span>
+                        <h4>Furniture for Sale</h4>
+                        <p>Sofas, chairs, tables and more from verified sellers — at prices that make sense.</p>
+                        <a href="{% url 'furniture' %}" class="btn btn-primary">View sale items <i class="fa fa-arrow-right ms-2"></i></a>
                     </div>
                 </div>
-
-                <!-- Furniture for Rent -->
-                <div class="col-lg-6">
-                    <div class="card border-0 shadow-sm h-100">
-                        <img src="/media/f1.jpg" class="card-img-top" alt="Furniture for Rent"style="height: 250px; object-fit: cover;">
-
-                        <div class="card-body">
-                            <h5 class="card-title">Furniture for Rent</h5>
-                            <p class="card-text">Explore furniture available for rent – ideal for short-term use, events
-                                or temporary setups.</p>
-                            <a href="{% url 'rental_products' %}" class="btn btn-outline-primary">View Rental
-                                Items</a>
-                        </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="dash-card dash-media-card">
+                    <div class="overflow-hidden"><img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1000&q=80" alt="Furniture for rent"></div>
+                    <div class="body">
+                        <span class="eyebrow">Rent</span>
+                        <h4>Furniture for Rent</h4>
+                        <p>Ideal for short-term stays, events or temporary setups. Rent now, return later.</p>
+                        <a href="{% url 'rental_products' %}" class="btn btn-outline-primary">View rental items <i class="fa fa-arrow-right ms-2"></i></a>
                     </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dash-card">
+                    <div class="dash-icon"><i class="fa fa-calendar-check"></i></div>
+                    <h4>My Bookings</h4>
+                    <p>Check the status of your purchases and rentals.</p>
+                    <a href="{% url 'my_bookings' %}" class="btn btn-outline-primary btn-sm">Open</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dash-card">
+                    <div class="dash-icon"><i class="fa fa-bell"></i></div>
+                    <h4>Notifications</h4>
+                    <p>Updates from sellers and renters about your orders.</p>
+                    <a href="{% url 'user_notifications' %}" class="btn btn-outline-primary btn-sm">Open</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dash-card">
+                    <div class="dash-icon"><i class="fa fa-camera"></i></div>
+                    <h4>AI Photo Search</h4>
+                    <p>Upload a photo and find similar furniture instantly.</p>
+                    <a href="{% url 'ai_furniture_search' %}" class="btn btn-outline-primary btn-sm">Try it</a>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- User Dashboard Content End -->
     {% endblock %}
 
-    <!-- Footer Start -->
-    <div class="container-fluid bg-dark text-light footer mt-5 pt-5">
-        <div class="container py-5">
-            <div class="row g-5">
-                <div class="col-lg-3 col-md-6">
-                    <h4 class="text-light mb-4">Address</h4>
-                    <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>123 Street, New York, USA</p>
-                    <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+012 345 67890</p>
-                    <p class="mb-2"><i class="fa fa-envelope me-3"></i>info@example.com</p>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <h4 class="text-light mb-4">Quick Links</h4>
-                    <a class="btn btn-link" href="">About Us</a>
-                    <a class="btn btn-link" href="">Contact Us</a>
-                    <a class="btn btn-link" href="">Terms & Condition</a>
-                    <a class="btn btn-link" href="">Support</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Footer End -->
-
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary btn-lg-square rounded-0 back-to-top"><i class="bi bi-arrow-up"></i></a>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/static/lib/wow/wow.min.js"></script>
-    <script src="/static/lib/easing/easing.min.js"></script>
-    <script src="/static/lib/waypoints/waypoints.min.js"></script>
-    <script src="/static/lib/counterup/counterup.min.js"></script>
-    <script src="/static/lib/owlcarousel/owl.carousel.min.js"></script>
-    <script src="/static/lib/isotope/isotope.pkgd.min.js"></script>
-    <script src="/static/lib/lightbox/js/lightbox.min.js"></script>
-
-    <!-- Template Javascript -->
-    <script src="/static/js/main.js"></script>
+    {% include "partials/_footer.html" %}
+    {% include "partials/_scripts.html" %}
 </body>
 
 </html>

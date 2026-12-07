@@ -36,6 +36,7 @@ urlpatterns=[
     path('product_detail/<int:product_id>/', views.product_detail, name='product_detail'),
     path('products/', views.view_furniture, name='furniture'),
     path('rental_products/', views.rental_products, name='rental_products'),
+    path('search/suggest/', views.search_suggest, name='search_suggest'),
     path('buy_now/<str:product_type>/<int:product_id>/', buy_now, name='buy_now'),
     path('order/confirmation/<int:order_id>/', order_confirmation, name='order_confirmation'),
     path('my-bookings/', views.my_bookings, name='my_bookings'),
